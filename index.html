@@ -221,7 +221,7 @@ async function openReader(d){
     window._io=io;
     for(var i=1;i<=pdf.numPages;i++){ var h=el("div","pg"); h.dataset.p=i; h.style.width=w+"px"; h.style.minHeight=ph+"px"; body.appendChild(h); io.observe(h); }
   }catch(e){
-    body.innerHTML=""; if(e&&e.message==="http"){ body.appendChild(el("p","note","Ce document est introuvable. Vérifiez le nom du fichier dans documents.json.")); return; } var fr=document.createElement("iframe"); fr.src=d.file;
+    body.innerHTML=""; if(e&&e.message==="http"){ body.appendChild(el("p","note","Impossible de charger ce PDF. Vérifiez que le document est bien intégré ou que son fichier est publié.")); return; } var fr=document.createElement("iframe"); fr.src=d.file;
     fr.style.cssText="width:100%;flex:1;border:0;background:#fff"; body.appendChild(fr);
   }
 }
@@ -229,9 +229,13 @@ async function openReader(d){
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("reader").hidden) $("r-close").click(); });
 $("q").addEventListener("input",function(e){ state.q=e.target.value; render(); });
 $("back").onclick=function(){ state.cat="tout"; state.q=""; $("q").value=""; buildFilters(); render(); };
-fetch("documents.json").then(function(r){ return r.json(); }).then(function(j){ DOCS=j; }).catch(function(){ DOCS=[]; })
-  .then(function(){ return fetch("sites.json").then(function(r){ return r.json(); }).then(function(j){ SITES=j; }).catch(function(){ SITES=[]; }); })
-  .then(function(){ buildFilters(); render(); });
+/* Chargement autonome depuis les données intégrées au HTML */
+var embeddedBib=document.getElementById("bib-data");
+if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
+else{Promise.all([/* Chargement autonome depuis les données intégrées au HTML */
+var embeddedBib=document.getElementById("bib-data");
+if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
+else{Promise.all([fetch("documents.json").then(function(r){if(!r.ok)throw new Error("documents.json");return r.json();}).catch(function(){return [];}),fetch("sites.json").then(function(r){if(!r.ok)throw new Error("sites.json");return r.json();}).catch(function(){return [];})]).then(function(v){DOCS=v[0];SITES=v[1];buildFilters();render();});}
 
 /* ===== Application installable (PWA) ===== */
 var deferred=null;
