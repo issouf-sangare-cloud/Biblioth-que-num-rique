@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Bibliothèque numérique : manuels, cours, livres, contes et sites officiels pour vos démarches.">
+<title>Bibliothèque numérique</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bibliothèque">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#f2f5f2;--surface:#fff;--ink:#14231b;--muted:#5a6b61;--line:#d6ded8;--green:#0f5132;--on:#fff;--gold:#e0a21a;--soft:#e3eee6;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1713;--surface:#18231d;--ink:#e8efe9;--muted:#9bb0a3;--line:#2a3a31;--green:#5fbf8a;--on:#0b1a12;--gold:#f0b73a;--soft:#1f3026}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 40px}
+h1{font:700 2rem/1.15 Georgia,serif;margin:0 0 6px}
+header{padding:28px 0 12px}header p{margin:0;color:var(--muted)}
+.bar{display:block;width:56px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--green) 66%,var(--gold) 66%);margin-bottom:14px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 2px;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+button,a.btn,a.fav{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.crumb{display:flex;align-items:center;gap:10px;padding:8px 0 2px}.crumb strong{font:700 1.15rem Georgia,serif}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:5px 12px;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--green)}
+.count{color:var(--muted);font-size:.9rem;margin:8px 0}
+h3{font:700 1.15rem Georgia,serif;margin:22px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.tile{border:0;border-radius:16px;padding:18px;color:#fff;text-align:left;display:grid;gap:2px}
+.tile .ti{font-size:2rem;line-height:1.2}.tile strong{font:700 1.3rem Georgia,serif}.tile .td{opacity:.9;font-size:.92rem}.tile .tc{opacity:.8;font-size:.85rem;margin-top:6px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;align-content:start;display:grid}
+.cover{height:84px;color:#fff;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.cover .ci{font-size:1.6rem;line-height:1}.cover .cm{font-size:.8rem;font-weight:600}
+.cb{padding:10px 12px 12px;display:grid;gap:6px}
+.doc h2{font:700 1rem/1.3 Georgia,serif;margin:0}.meta{color:var(--muted);font-size:.9rem;margin:0}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:2px 8px;font-size:.8rem}
+.row{display:flex;gap:6px;margin-top:4px}
+.btn{flex:1;border:0;background:var(--green);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;text-align:center;text-decoration:none}
+.btn[aria-disabled=true]{background:var(--soft);color:var(--muted);pointer-events:none}
+.fav{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 10px;text-decoration:none;text-align:center}
+.fav[aria-pressed=true]{border-color:var(--gold);background:var(--soft)}
+.empty{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--muted)}
+#reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+#r-title{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#r-body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#r-body canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.grid.one{grid-template-columns:1fr}
+.site{grid-column:1/-1}.stop{display:flex;gap:10px;align-items:center}
+.badge{width:40px;height:40px;border-radius:10px;background:var(--green);color:var(--on);display:grid;place-items:center;font:700 1.2rem Georgia,serif;flex:none}
+.note{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem}
+footer{margin-top:28px;color:var(--muted);font-size:.88rem}
+.wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.rbar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.pg{background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.25);max-width:100%}.pg canvas{display:block;box-shadow:none;max-width:100%}
+.tile:active,.btn:active,.fav:active{transform:scale(.98)}
+.tile{min-height:120px}.btn,.fav{min-height:40px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="bar"></span><h1>Bibliothèque numérique</h1><p>Manuels, cours, livres, contes et documents administratifs.</p>
+<button id="install" class="fav" type="button" hidden style="margin-top:12px">Installer l’application</button>
+<p id="ios" class="meta" hidden style="margin-top:12px">Pour installer l’application : touchez Partager, puis « Sur l’écran d’accueil ».</p></header>
+<div class="sticky">
+  <input id="q" type="search" placeholder="Titre, auteur, matière…" aria-label="Rechercher">
+  <div class="crumb" id="crumb" hidden><button class="fav" id="back" type="button">← Accueil</button><strong id="crumb-t"></strong></div>
+  <div class="chips" id="chips" hidden></div>
+</div>
+<p class="count" id="count" aria-live="polite"></p>
+<div id="home"></div>
+<ul id="list" class="grid"></ul>
+<footer>Bibliothèque numérique libre d’accès.</footer>
+</div>
+
+<div id="reader" hidden role="dialog" aria-modal="true" aria-label="Lecture du document">
+  <div class="rbar"><button id="r-close" class="fav" type="button">Fermer</button><span id="r-title"></span><a id="r-dl" class="fav" download>Télécharger</a></div>
+  <div id="r-body"></div>
+</div>
+
+<script>
+/* ===== RÉGLAGE : votre code GoatCounter (ex. "mabiblio" si votre adresse est mabiblio.goatcounter.com). Laissez vide pour désactiver les statistiques. ===== */
+var CONFIG={goatcounter:""};
+
+var CATINFO={
+  scolaire:{n:"Scolaire",i:"🎓",d:"Manuels, cours et annales",c:"#0f5132"},
+  lecture:{n:"Lecture",i:"📖",d:"Romans, contes et fables",c:"#8a5a00"},
+  demandes:{n:"Demandes en ligne",i:"🌐",d:"Sites officiels pour vos démarches",c:"#1f4e79"},
+  favoris:{n:"Mes favoris",i:"★",d:"Vos documents enregistrés",c:"#7a3e00"}
+};
+var NIVS=["Tous niveaux","Primaire","Collège","Lycée","Université"];
+var DOCS=[], SITES=[], state={cat:"tout",niv:"Tous niveaux",q:"",favs:{}};
+try{ state.favs=JSON.parse(localStorage.getItem("bn-favs"))||{}; }catch(e){}
+function saveFavs(){ try{ localStorage.setItem("bn-favs",JSON.stringify(state.favs)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function el(t,c,x){ var n=document.createElement(t); if(c) n.className=c; if(x!==undefined) n.textContent=x; return n; }
+function norm(x){ return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+/* Statistiques GoatCounter (gratuit, sans cookies) */
+if(CONFIG.goatcounter){
+  var gs=document.createElement("script"); gs.async=true;
+  gs.dataset.goatcounter="https://"+CONFIG.goatcounter+".goatcounter.com/count";
+  gs.src="https://gc.zgo.at/count.js"; document.head.appendChild(gs);
+}
+function track(type,d){
+  try{ if(window.goatcounter && goatcounter.count) goatcounter.count({path:type+"/"+d.t,title:type+" : "+d.t,event:true}); }catch(e){}
+}
+
+function buildFilters(){
+  var chips=$("chips"); chips.innerHTML="";
+  NIVS.forEach(function(n){
+    var b=el("button","chip",n); b.setAttribute("aria-pressed",n===state.niv);
+    b.onclick=function(){ state.niv=n; buildFilters(); render(); };
+    chips.appendChild(b);
+  });
+}
+function card(d){
+  var info=CATINFO[d.cat]||CATINFO.lecture, li=el("li","doc");
+  var cv=el("div","cover"); cv.style.background=info.c;
+  cv.appendChild(el("span","ci",info.i)); cv.appendChild(el("span","cm",d.m||"")); li.appendChild(cv);
+  var b=el("div","cb"); b.appendChild(el("h2","",d.t)); b.appendChild(el("p","meta",[d.a,d.an].filter(Boolean).join(" · ")));
+  var tg=el("div"); if(d.niv){ tg.appendChild(el("span","tag",d.niv)); b.appendChild(tg); }
+  var row=el("div","row"), open=el("button","btn",d.file?"Lire":"Bientôt");
+  if(d.file){ open.onclick=function(){ openReader(d); }; } else open.setAttribute("aria-disabled","true");
+  row.appendChild(open);
+  if(d.file){
+    var dl=el("a","fav","⬇"); dl.href=d.file; dl.setAttribute("download",""); dl.setAttribute("aria-label","Télécharger");
+    dl.onclick=function(){ track("telechargement",d); }; row.appendChild(dl);
+  }
+  var f=el("button","fav",state.favs[d.t]?"★":"☆"); f.setAttribute("aria-label","Favori"); f.setAttribute("aria-pressed",!!state.favs[d.t]);
+  f.onclick=function(){ if(state.favs[d.t]) delete state.favs[d.t]; else state.favs[d.t]=1; saveFavs(); render(); };
+  row.appendChild(f); b.appendChild(row); li.appendChild(b); return li;
+}
+function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function siteCard(x){
+  var li=el("li","doc site"), b=el("div","cb"), top=el("div","stop");
+  top.appendChild(el("span","badge",(x.nom||"?").charAt(0).toUpperCase()));
+  var t=el("div"); t.appendChild(el("h2","",x.nom)); t.appendChild(el("p","meta",hostOf(x.url))); top.appendChild(t); b.appendChild(top);
+  if(x.description) b.appendChild(el("p","meta",x.description));
+  if(x.theme){ var tg=el("div"); tg.appendChild(el("span","tag",x.theme)); b.appendChild(tg); }
+  var a=el("a","btn","Ouvrir le site ↗");
+  if(/^https?:\/\//i.test(x.url)){ a.href=x.url; a.target="_blank"; a.rel="noopener noreferrer"; a.onclick=function(){ track("site",{t:x.nom}); }; }
+  else a.setAttribute("aria-disabled","true");
+  var row=el("div","row"); row.appendChild(a); b.appendChild(row); li.appendChild(b); return li;
+}
+function matchSite(x,q){ return !q || norm((x.nom||"")+" "+(x.description||"")+" "+(x.theme||"")).indexOf(q)>=0; }
+function render(){
+  var home=$("home"), list=$("list"); home.innerHTML=""; list.innerHTML="";
+  var q=norm(state.q.trim()), browsing=state.cat!=="tout"||q!=="";
+  $("chips").hidden=!browsing; $("crumb").hidden=!browsing;
+  if(!browsing){
+    $("count").textContent="";
+    var tiles=el("div","tiles");
+    Object.keys(CATINFO).forEach(function(k){
+      var n=(k==="demandes")?SITES.length:(k==="favoris")?DOCS.filter(function(d){return state.favs[d.t];}).length:DOCS.filter(function(d){return d.cat===k;}).length, info=CATINFO[k], b=el("button","tile");
+      b.style.background=info.c; b.appendChild(el("span","ti",info.i)); b.appendChild(el("strong","",info.n));
+      b.appendChild(el("span","td",info.d)); b.appendChild(el("span","tc",n+(k==="demandes"?" site":" document")+(n>1?"s":"")));
+      b.onclick=function(){ state.cat=k; state.niv="Tous niveaux"; buildFilters(); render(); window.scrollTo(0,0); };
+      tiles.appendChild(b);
+    });
+    home.appendChild(tiles);
+    if(DOCS.length){ home.appendChild(el("h3","","Derniers ajouts")); var g=el("ul","grid");
+      DOCS.slice(-4).reverse().forEach(function(d){ g.appendChild(card(d)); }); home.appendChild(g); }
+    return;
+  }
+  $("crumb-t").textContent=state.cat!=="tout"?CATINFO[state.cat].n:"Résultats de la recherche";
+  list.className="grid";
+  if(state.cat==="demandes"){
+    $("chips").hidden=true; list.className="grid one";
+    var rs=SITES.filter(function(x){ return matchSite(x,q); });
+    $("count").textContent=rs.length+" site"+(rs.length>1?"s":"");
+    list.appendChild(el("li","note","Attention aux faux sites : vérifiez l’adresse avant de saisir vos informations ou de payer."));
+    if(!rs.length) list.appendChild(el("li","empty","Aucun site trouvé."));
+    rs.forEach(function(x){ list.appendChild(siteCard(x)); });
+    return;
+  }
+  var res=DOCS.filter(function(d){
+    if(state.cat==="favoris"){ if(!state.favs[d.t]) return false; } else if(state.cat!=="tout"&&d.cat!==state.cat) return false;
+    if(state.niv!=="Tous niveaux"&&d.niv&&d.niv!=="Tous niveaux"&&d.niv!==state.niv&&d.niv!=="Tous publics") return false;
+    if(q&&norm(d.t+" "+d.a+" "+d.m).indexOf(q)<0) return false;
+    return true;
+  });
+  $("count").textContent=res.length+" document"+(res.length>1?"s":"");
+  var rsx=(state.cat==="tout")?SITES.filter(function(x){ return matchSite(x,q); }):[];
+  $("count").textContent=(res.length+rsx.length)+" résultat"+((res.length+rsx.length)>1?"s":"");
+  if(!res.length && !rsx.length){ list.appendChild(el("li","empty","Aucun résultat. Essayez un autre mot ou un autre niveau.")); return; }
+  res.forEach(function(d){ list.appendChild(card(d)); });
+  rsx.forEach(function(x){ list.appendChild(siteCard(x)); });
+}
+
+async function openReader(d){
+  var rd=$("reader"), body=$("r-body");
+  $("r-title").textContent=d.t; body.innerHTML=""; rd.hidden=false; document.body.style.overflow="hidden";
+  $("r-dl").href=d.file; $("r-dl").onclick=function(){ track("telechargement",d); };
+  $("r-close").onclick=function(){ if(window._io) window._io.disconnect(); rd.hidden=true; body.innerHTML=""; document.body.style.overflow=""; };
+  track("lecture",d); $("r-close").focus();
+  body.appendChild(el("p","","Chargement du document…"));
+  try{
+    var r=await fetch(d.file); if(!r.ok) throw new Error("http");
+    var buf=await r.arrayBuffer();
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var pdf=await pdfjsLib.getDocument({data:buf}).promise; body.innerHTML="";
+    var w=Math.min(body.clientWidth-20,900), dpr=Math.min(window.devicePixelRatio||1,2);
+    var p1=await pdf.getPage(1), r1=p1.getViewport({scale:1}), ph=Math.round(w*r1.height/r1.width);
+    var io=new IntersectionObserver(function(es){ es.forEach(function(en){
+      if(!en.isIntersecting) return; var h=en.target; io.unobserve(h);
+      pdf.getPage(+h.dataset.p).then(function(pg){
+        var v0=pg.getViewport({scale:1}), v=pg.getViewport({scale:w/v0.width*dpr}), c=document.createElement("canvas");
+        c.width=v.width; c.height=v.height; c.style.width=w+"px"; c.style.height=(v.height/dpr)+"px";
+        return pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise.then(function(){ h.style.minHeight=""; h.appendChild(c); });
+      });
+    }); },{root:body,rootMargin:"600px 0px"});
+    window._io=io;
+    for(var i=1;i<=pdf.numPages;i++){ var h=el("div","pg"); h.dataset.p=i; h.style.width=w+"px"; h.style.minHeight=ph+"px"; body.appendChild(h); io.observe(h); }
+  }catch(e){
+    body.innerHTML=""; if(e&&e.message==="http"){ body.appendChild(el("p","note","Ce document est introuvable. Vérifiez le nom du fichier dans documents.json.")); return; } var fr=document.createElement("iframe"); fr.src=d.file;
+    fr.style.cssText="width:100%;flex:1;border:0;background:#fff"; body.appendChild(fr);
+  }
+}
+
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("reader").hidden) $("r-close").click(); });
+$("q").addEventListener("input",function(e){ state.q=e.target.value; render(); });
+$("back").onclick=function(){ state.cat="tout"; state.q=""; $("q").value=""; buildFilters(); render(); };
+fetch("documents.json").then(function(r){ return r.json(); }).then(function(j){ DOCS=j; }).catch(function(){ DOCS=[]; })
+  .then(function(){ return fetch("sites.json").then(function(r){ return r.json(); }).then(function(j){ SITES=j; }).catch(function(){ SITES=[]; }); })
+  .then(function(){ buildFilters(); render(); });
+
+/* ===== Application installable (PWA) ===== */
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; $("install").hidden=false; });
+window.addEventListener("appinstalled",function(){ $("install").hidden=true; deferred=null; });
+$("install").onclick=async function(){ if(!deferred) return; deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; $("install").hidden=true; };
+var standalone=(window.navigator.standalone)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("ios").hidden=false;
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
