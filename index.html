@@ -64,7 +64,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
 .tile{min-height:120px}.btn,.fav{min-height:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<meta name="build" content="mx30mxev">
+<meta name="build" content="mx310e78">
 </head>
 <body>
 <div class="wrap">
@@ -269,9 +269,10 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("reader
 $("q").addEventListener("input",function(e){ state.q=e.target.value; render(); });
 $("back").onclick=function(){ state.cat="tout"; state.q=""; $("q").value=""; buildFilters(); render(); };
 /* Chargement autonome depuis les données intégrées au HTML */
-var embeddedBib=document.getElementById("bib-data");
+function bootBib(){var embeddedBib=document.getElementById("bib-data");
 if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
-else{Promise.all([fetch("documents.json").then(function(r){if(!r.ok)throw new Error("documents.json");return r.json();}).catch(function(){return [];}),fetch("sites.json").then(function(r){if(!r.ok)throw new Error("sites.json");return r.json();}).catch(function(){return [];})]).then(function(v){DOCS=v[0];SITES=v[1];buildFilters();render();});}
+else{Promise.all([fetch("documents.json").then(function(r){if(!r.ok)throw new Error("documents.json");return r.json();}).catch(function(){return [];}),fetch("sites.json").then(function(r){if(!r.ok)throw new Error("sites.json");return r.json();}).catch(function(){return [];})]).then(function(v){DOCS=v[0];SITES=v[1];buildFilters();render();});}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootBib);else bootBib();
 
 /* ===== Application installable (PWA) ===== */
 var deferred=null;
