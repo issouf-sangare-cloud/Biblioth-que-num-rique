@@ -64,6 +64,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
 .tile{min-height:120px}.btn,.fav{min-height:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<meta name="build" content="mx2zv2oe">
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +123,16 @@ function buildFilters(){
     chips.appendChild(b);
   });
 }
+var _pu={};
+function pdfUrl(d){
+  if(_pu[d.t])return _pu[d.t];
+  var f=d.file||"";
+  if(!/^data:application\/pdf;base64,/i.test(f))return f;
+  var raw=atob(f.split(",")[1]),u8=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
+  return _pu[d.t]=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
+}
+function pdfName(d){var n=d.fileName||d.t||"document";return /\.pdf$/i.test(n)?n:n+".pdf";}
 function card(d){
   var info=CATINFO[d.cat]||CATINFO.lecture, li=el("li","doc");
   var cv=el("div","cover"); cv.style.background=info.c;
@@ -132,8 +143,8 @@ function card(d){
   if(d.file){ open.onclick=function(){ openReader(d); }; } else open.setAttribute("aria-disabled","true");
   row.appendChild(open);
   if(d.file){
-    var dl=el("a","fav","⬇"); dl.href=d.file; dl.setAttribute("download",""); dl.setAttribute("aria-label","Télécharger");
-    dl.onclick=function(){ track("telechargement",d); }; row.appendChild(dl);
+    var dl=el("a","fav","⬇"); dl.href="#"; dl.setAttribute("download",pdfName(d)); dl.setAttribute("aria-label","Télécharger");
+    dl.onclick=function(){ try{ dl.href=pdfUrl(d); dl.download=pdfName(d); }catch(e){} track("telechargement",d); }; row.appendChild(dl);
   }
   var f=el("button","fav",state.favs[d.t]?"★":"☆"); f.setAttribute("aria-label","Favori"); f.setAttribute("aria-pressed",!!state.favs[d.t]);
   f.onclick=function(){ if(state.favs[d.t]) delete state.favs[d.t]; else state.favs[d.t]=1; saveFavs(); render(); };
@@ -206,7 +217,7 @@ async function openReader(d){
       for(var bi=0;bi<raw.length;bi++)bytes[bi]=raw.charCodeAt(bi);
       currentPdfUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
       $("r-dl").href=currentPdfUrl;
-      $("r-dl").download=(d.fileName||d.t||"document")+".pdf";
+      $("r-dl").download=pdfName(d);
     }else{$("r-dl").href=d.file;$("r-dl").removeAttribute("download");}
   }catch(e){$("r-dl").href="#";}
   $("r-dl").onclick=function(){ track("telechargement",d); };
@@ -224,7 +235,12 @@ async function openReader(d){
       var r=await fetch(d.file); if(!r.ok) throw new Error("http");
       buf=await r.arrayBuffer();
     }
-    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var wk="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    if(typeof pdfjsLib==="undefined"){
+      await new Promise(function(ok,ko){ var s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+      wk="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc=wk;
     var pdf=await pdfjsLib.getDocument({data:buf}).promise; body.innerHTML="";
     var w=Math.min(body.clientWidth-20,900), dpr=Math.min(window.devicePixelRatio||1,2);
     var p1=await pdf.getPage(1), r1=p1.getViewport({scale:1}), ph=Math.round(w*r1.height/r1.width);
@@ -239,7 +255,12 @@ async function openReader(d){
     window._io=io;
     for(var i=1;i<=pdf.numPages;i++){ var h=el("div","pg"); h.dataset.p=i; h.style.width=w+"px"; h.style.minHeight=ph+"px"; body.appendChild(h); io.observe(h); }
   }catch(e){
-    body.innerHTML=""; if(e&&e.message==="http"){ body.appendChild(el("p","note","Impossible de charger ce PDF. Vérifiez que le document est bien intégré ou que son fichier est publié.")); return; } var fr=document.createElement("iframe"); fr.src=d.file;
+    body.innerHTML=""; if(e&&e.message==="http"){ body.appendChild(el("p","note","Impossible de charger ce PDF. Vérifiez que le document est bien intégré ou que son fichier est publié.")); return; } var u=""; try{ u=pdfUrl(d); }catch(x){}
+    var nt=el("p","note","Aperçu indisponible (lecteur intégré non chargé, connexion nécessaire une première fois). "); 
+    if(u){ var ao=document.createElement("a"); ao.href=u; ao.target="_blank"; ao.rel="noopener"; ao.textContent="Ouvrir le PDF"; ao.style.marginRight="12px"; nt.appendChild(ao);
+      var ad=document.createElement("a"); ad.href=u; ad.download=pdfName(d); ad.textContent="Télécharger"; nt.appendChild(ad); }
+    body.appendChild(nt);
+    var fr=document.createElement("iframe"); fr.src=u||d.file;
     fr.style.cssText="width:100%;flex:1;border:0;background:#fff"; body.appendChild(fr);
   }
 }
@@ -248,12 +269,6 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("reader
 $("q").addEventListener("input",function(e){ state.q=e.target.value; render(); });
 $("back").onclick=function(){ state.cat="tout"; state.q=""; $("q").value=""; buildFilters(); render(); };
 /* Chargement autonome depuis les données intégrées au HTML */
-var embeddedBib=document.getElementById("bib-data");
-if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
-else{Promise.all([/* Chargement autonome depuis les données intégrées au HTML */
-var embeddedBib=document.getElementById("bib-data");
-if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
-else{Promise.all([/* Chargement autonome depuis les données intégrées au HTML */
 var embeddedBib=document.getElementById("bib-data");
 if(embeddedBib){try{var embeddedData=JSON.parse(embeddedBib.textContent||"{}");DOCS=Array.isArray(embeddedData.documents)?embeddedData.documents:[];SITES=Array.isArray(embeddedData.sites)?embeddedData.sites:[];}catch(e){DOCS=[];SITES=[];console.error("Données Bibliothèque illisibles",e);}buildFilters();render();}
 else{Promise.all([fetch("documents.json").then(function(r){if(!r.ok)throw new Error("documents.json");return r.json();}).catch(function(){return [];}),fetch("sites.json").then(function(r){if(!r.ok)throw new Error("sites.json");return r.json();}).catch(function(){return [];})]).then(function(v){DOCS=v[0];SITES=v[1];buildFilters();render();});}
@@ -265,7 +280,7 @@ window.addEventListener("appinstalled",function(){ $("install").hidden=true; def
 $("install").onclick=async function(){ if(!deferred) return; deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; $("install").hidden=true; };
 var standalone=(window.navigator.standalone)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("ios").hidden=false;
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+if("serviceWorker" in navigator){window.__swHad=!!navigator.serviceWorker.controller;var __rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__rl||!window.__swHad)return;__rl=true;location.reload();});window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update();}).catch(function(){});});}
 </script>
 <script id="bib-data" type="application/json">{
  "documents": [
@@ -287,7 +302,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
   {
    "nom": "E-casier",
    "url": "https://www.ecasier-judiciaire.gov.bf/#/",
-   "description": "Demande de casier judiciaire",
+   "description": "Demande de casier judiciaire.",
    "theme": "Justice"
   }
  ],
