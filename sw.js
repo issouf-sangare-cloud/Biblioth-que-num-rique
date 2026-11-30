@@ -1,5 +1,5 @@
-/* sw.js — généré avec index.html (build mx2zv2oe) : publier les DEUX fichiers ensemble */
-const V="biblio-mx2zv2oe";
+/* sw.js — généré avec index.html (build mx30mxev) : publier les DEUX fichiers ensemble */
+const V="biblio-mx30mxev";
 const PRE=["./","index.html","manifest.webmanifest"];
 const CDN=["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(async c=>{await Promise.all(PRE.map(u=>c.add(u).catch(()=>{})));await Promise.all(CDN.map(u=>fetch(u,{mode:"no-cors"}).then(r=>c.put(u,r)).catch(()=>{})))}).then(()=>self.skipWaiting()))});
